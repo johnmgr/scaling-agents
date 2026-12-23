@@ -8,6 +8,7 @@ An interactive governance and assessment toolkit for scaling **Microsoft 365 Dec
 
 | File | Description |
 | :--- | :--- |
+| **`index.html`** | GitHub Pages entry point that redirects to the interactive scorecard. |
 | **`Copilot Studio Agent Scaling Scorecard.html`** | Self-contained 3-Gate interactive scorecard with **Declarative vs. Custom Engine** architecture toggle, **Low / Standard / High** governance profiles, live scoring, sample presets, and Markdown report export. |
 | **`scorecard-gates-reference-documentation.md`** | Meeting-ready reference explaining how Gate 1 (Hard Disqualifiers), Gate 2 (Weighted Rubric), and Gate 3 (Tier Thresholds) work for both agent types. |
 | **`copilot-agent-scaling---roadmap-risk-effort-impact-plan.md`** | 12-week rollout roadmap (with owners, KPIs, and shadow-fork fallback path), 5×5 Risk Matrix (`Probability × Impact`), and Effort-Impact prioritization matrix. |
@@ -30,9 +31,7 @@ To get a shareable URL you can link inside Microsoft Word documents, Teams chann
 2. Go to **Settings → Pages**.
 3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
 4. Select **`main`** and **`/ (root)`**, then click **Save**.
-5. After 1–2 minutes, open the scorecard at: `https://<your-username>.github.io/<your-repo-name>/Copilot%20Studio%20Agent%20Scaling%20Scorecard.html`
-
-There is no `index.html` redirect in this repository, so GitHub Pages will not open the scorecard from the repository root automatically.
+5. After 1–2 minutes, open the scorecard at: `https://<your-username>.github.io/<your-repo-name>/`. The root `index.html` redirects to the scorecard.
 
 ---
 

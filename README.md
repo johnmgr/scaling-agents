@@ -4,7 +4,7 @@ This repository contains a browser-only governance toolkit for assessing whether
 
 ## Start the scorecard
 
-Open **`Copilot Studio Agent Scaling Scorecard.html`** directly in a modern browser. It is a self-contained page: no package install, build step, local server, or external dependency is required.
+Open the **[interactive scorecard](Copilot%20Studio%20Agent%20Scaling%20Scorecard.html)** directly in a modern browser. It is a self-contained page: no package install, build step, local server, or external dependency is required.
 
 The page provides:
 
@@ -17,6 +17,7 @@ The page provides:
 
 | File | Purpose |
 | --- | --- |
+| `index.html` | Redirects the GitHub Pages root to the interactive scorecard |
 | `Copilot Studio Agent Scaling Scorecard.html` | Interactive 3-Gate scorecard |
 | `scorecard-gates-reference-documentation.md` | Gate rules, weights, thresholds, and required actions |
 | `copilot-agent-scaling---roadmap-risk-effort-impact-plan.md` | 12-week rollout roadmap, risk matrix, and effort-impact plan |
@@ -25,11 +26,9 @@ The page provides:
 
 ## Publish with GitHub Pages
 
-GitHub Pages can serve the scorecard directly from the repository root:
+GitHub Pages serves `index.html` from the repository root, which redirects visitors to the scorecard:
 
 1. Push the repository to GitHub.
 2. Open **Settings -> Pages**.
 3. Select **Deploy from a branch**, choose `main`, and select `/ (root)`.
-4. Open `https://<your-username>.github.io/<your-repo-name>/Copilot%20Studio%20Agent%20Scaling%20Scorecard.html`.
-
-There is no `index.html` redirect in this repository; link to the HTML file by name.
+4. Open `https://<your-username>.github.io/<your-repo-name>/`.
