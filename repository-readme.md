@@ -31,7 +31,7 @@ To get a shareable URL you can link inside Microsoft Word documents, Teams chann
 2. Go to **Settings → Pages**.
 3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
 4. Select **`main`** and **`/ (root)`**, then click **Save**.
-5. After 1–2 minutes, open the scorecard at: `https://<your-username>.github.io/<your-repo-name>/`. The root `index.html` redirects to the scorecard.
+5. After 1–2 minutes, open the scorecard at: `https://johnmgr.github.io/scaling-agents/`. The root `index.html` redirects to the scorecard. GitHub Pages must be enabled for this URL to serve the page.
 
 ---
 

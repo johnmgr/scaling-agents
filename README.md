@@ -4,7 +4,7 @@ This repository contains a browser-only governance toolkit for assessing whether
 
 ## Start the scorecard
 
-Open the **[interactive scorecard](Copilot%20Studio%20Agent%20Scaling%20Scorecard.html)** directly in a modern browser. It is a self-contained page: no package install, build step, local server, or external dependency is required.
+Open the **[interactive scorecard](https://johnmgr.github.io/scaling-agents/)** in your browser. This live link requires GitHub Pages to be enabled for the repository; see below. For local use, open `Copilot Studio Agent Scaling Scorecard.html` directly in a modern browser—no package install, build step, local server, or external dependency is required.
 
 The page provides:
 
@@ -26,9 +26,9 @@ The page provides:
 
 ## Publish with GitHub Pages
 
-GitHub Pages serves `index.html` from the repository root, which redirects visitors to the scorecard:
+GitHub Pages serves `index.html` from the repository root, which redirects visitors to the scorecard at `https://johnmgr.github.io/scaling-agents/`:
 
 1. Push the repository to GitHub.
 2. Open **Settings -> Pages**.
 3. Select **Deploy from a branch**, choose `main`, and select `/ (root)`.
-4. Open `https://<your-username>.github.io/<your-repo-name>/`.
+4. Open `https://johnmgr.github.io/scaling-agents/`.
