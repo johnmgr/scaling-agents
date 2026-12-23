@@ -1,6 +1,6 @@
 # Scorecard Gates Documentation: Declarative vs. Custom Engine Agents
 
-This reference document explains how the 3-Gate assessment logic inside **`copilot_scaling_scorecard.html`** operates for both **M365 Declarative Agents** and **Copilot Studio Custom Engine Agents**, structured for meeting documentation and governance reviews.
+This reference document explains how the 3-Gate assessment logic inside **`Copilot Studio Agent Scaling Scorecard.html`** operates for both **M365 Declarative Agents** and **Copilot Studio Custom Engine Agents**, structured for meeting documentation and governance reviews.
 
 ---
 

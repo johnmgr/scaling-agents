@@ -1,6 +1,6 @@
 # Prototype Explanation: Copilot Studio Agent Scaling Scorecard
 
-This document explains the updated **Copilot Studio Agent Scaling Scorecard** (`copilot_scaling_scorecard.html`)—including the **Agent Architecture toggle** (*Declarative Agent* vs. *Custom Engine Agent*)—using the five dimensions for making a prototype.
+This document explains the updated **Copilot Studio Agent Scaling Scorecard** (`Copilot Studio Agent Scaling Scorecard.html`)—including the **Agent Architecture toggle** (*Declarative Agent* vs. *Custom Engine Agent*)—using the five dimensions for making a prototype.
 
 ---
 

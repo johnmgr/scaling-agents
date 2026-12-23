@@ -1,6 +1,6 @@
 # Copilot Agent Scaling Framework: Roadmap, 5×5 Risk Matrix & Effort-Impact Plan
 
-This deliverable operationalizes the **3-Gate Copilot Scaling Assessment Framework** (`copilot_scaling_scorecard.html`) across **M365 Declarative Agents** and **Copilot Studio Custom Engine Agents**, structured for executive and Center of Excellence (CoE) review.
+This deliverable operationalizes the **3-Gate Copilot Scaling Assessment Framework** (`Copilot Studio Agent Scaling Scorecard.html`) across **M365 Declarative Agents** and **Copilot Studio Custom Engine Agents**, structured for executive and Center of Excellence (CoE) review.
 
 ---
 
