@@ -8,18 +8,17 @@ An interactive governance and assessment toolkit for scaling **Microsoft 365 Dec
 
 | File | Description |
 | :--- | :--- |
-| **`index.html`** | GitHub Pages entry point that redirects straight to the interactive scorecard. |
-| **`copilot_scaling_scorecard.html`** | Self-contained 3-Gate interactive scorecard with **Declarative vs. Custom Engine** architecture toggle, **Low / Standard / High** governance profiles, live scoring, sample presets, and Markdown report export. |
-| **`scorecard_gates_documentation.md`** | Meeting-ready reference explaining how Gate 1 (Hard Disqualifiers), Gate 2 (Weighted Rubric), and Gate 3 (Tier Thresholds) work for both agent types. |
-| **`scaling_roadmap_risk_effort.md`** | 12-week rollout roadmap (with owners, KPIs, and shadow-fork fallback path), 5×5 Risk Matrix (`Probability × Impact`), and Effort-Impact prioritization matrix. |
-| **`prototype_explanation.md`** | Breakdown of the scorecard prototype across Appearance, Data, Functionality, Interactivity, and Spatial Structure (after Lim, Stolterman & Tenenberg, 2008). |
+| **`Copilot Studio Agent Scaling Scorecard.html`** | Self-contained 3-Gate interactive scorecard with **Declarative vs. Custom Engine** architecture toggle, **Low / Standard / High** governance profiles, live scoring, sample presets, and Markdown report export. |
+| **`scorecard-gates-reference-documentation.md`** | Meeting-ready reference explaining how Gate 1 (Hard Disqualifiers), Gate 2 (Weighted Rubric), and Gate 3 (Tier Thresholds) work for both agent types. |
+| **`copilot-agent-scaling---roadmap-risk-effort-impact-plan.md`** | 12-week rollout roadmap (with owners, KPIs, and shadow-fork fallback path), 5×5 Risk Matrix (`Probability × Impact`), and Effort-Impact prioritization matrix. |
+| **`prototype-explanation---lim-et-al-2008-framework.md`** | Breakdown of the scorecard prototype across Appearance, Data, Functionality, Interactivity, and Spatial Structure (after Lim, Stolterman & Tenenberg, 2008). |
 
 ---
 
 ## Quick Start (Local)
 
 1. Download or clone this repository.
-2. Double-click **`copilot_scaling_scorecard.html`** to open the interactive scorecard in any web browser—no build step, server, or external dependencies required.
+2. Double-click **`Copilot Studio Agent Scaling Scorecard.html`** to open the interactive scorecard in any modern web browser—no build step, server, or external dependencies required.
 
 ---
 
@@ -31,10 +30,12 @@ To get a shareable URL you can link inside Microsoft Word documents, Teams chann
 2. Go to **Settings → Pages**.
 3. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
 4. Select **`main`** and **`/ (root)`**, then click **Save**.
-5. After 1–2 minutes, your live scorecard will be available at: `https://<your-username>.github.io/<your-repo-name>/`
+5. After 1–2 minutes, open the scorecard at: `https://<your-username>.github.io/<your-repo-name>/Copilot%20Studio%20Agent%20Scaling%20Scorecard.html`
+
+There is no `index.html` redirect in this repository, so GitHub Pages will not open the scorecard from the repository root automatically.
 
 ---
 
 ## License & Usage
 
-Adapt the weights, Gate 1 requirements, and Tier thresholds in `copilot_scaling_scorecard.html` to match your organization's Power Platform DLP and Center of Excellence (CoE) policies. Remove any client-specific names or internal URLs before making a repository public.
+Adapt the weights, Gate 1 requirements, and Tier thresholds in `Copilot Studio Agent Scaling Scorecard.html` to match your organization's Power Platform DLP and Center of Excellence (CoE) policies. Remove any client-specific names or internal URLs before making a repository public.
