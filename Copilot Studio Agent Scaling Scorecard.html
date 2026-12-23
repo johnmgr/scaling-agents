@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Copilot Studio Agent Scaling Scorecard</title>
+  <style>
+    :root {
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --primary: #0f6cbd;
+      --primary-hover: #115ea3;
+      --primary-soft: #eff6fc;
+      --indigo: #4f46e5;
+
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --green-border: #a7f3d0;
+
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+
+      --slate: #475569;
+      --slate-bg: #f1f5f9;
+      --slate-border: #cbd5e1;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Inter", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    /* Header */
+    .header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0f6cbd, #4f46e5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(15, 108, 189, 0.25);
+    }
+
+    .header h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .header p {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sample-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-right: 4px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-sample-t1 { border-color: var(--green-border); color: var(--green); background: var(--green-bg); }
+    .btn-sample-t1:hover { background: #d1fae5; }
+    .btn-sample-t2 { border-color: var(--amber-border); color: var(--amber); background: var(--amber-bg); }
+    .btn-sample-t2:hover { background: #fef3c7; }
+    .btn-sample-t3 { border-color: var(--slate-border); color: var(--slate); background: var(--slate-bg); }
+    .btn-sample-t3:hover { background: #e2e8f0; }
+
+    /* Agent Architecture Toggle */
+    .arch-toggle-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .arch-switcher {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .arch-btn {
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .arch-btn:hover {
+      color: var(--text);
+    }
+
+    .arch-btn.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(15, 108, 189, 0.25);
+    }
+
+    .arch-note {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    /* Governance Profile Selector */
+    .profile-selector-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    .profile-selector-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .profile-option {
+      text-align: left;
+      font-family: inherit;
+      background: var(--surface-subtle);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .profile-option:hover {
+      border-color: var(--border-strong);
+      background: var(--surface);
+    }
+
+    .profile-option.active-low {
+      border-color: var(--green);
+      background: var(--green-bg);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12);
+    }
+
+    .profile-option.active-medium {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(15, 108, 189, 0.12);
+    }
+
+    .profile-option.active-high {
+      border-color: var(--indigo);
+      background: #eef2ff;
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
+    }
+
+    .profile-option-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .profile-option-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .profile-option-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: #e2e8f0;
+      color: var(--text-secondary);
+    }
+
+    .profile-option.active-low .profile-option-pill { background: var(--green); color: #fff; }
+    .profile-option.active-medium .profile-option-pill { background: var(--primary); color: #fff; }
+    .profile-option.active-high .profile-option-pill { background: var(--indigo); color: #fff; }
+
+    .profile-option-desc {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .profile-option-meta {
+      margin-top: 2px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .eval-guidance-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--primary-soft);
+      border: 1px solid #cce3f6;
+      color: #0c4a6e;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 0.81rem;
+      margin-bottom: 14px;
+    }
+
+    .eval-guidance-banner svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--primary);
+    }
+
+    /* Layout Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 390px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Metadata Grid */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      background: var(--surface);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 108, 189, 0.12);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-pass { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+    .badge-blocked { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+    .badge-slate { background: var(--slate-bg); color: var(--slate); border-color: var(--slate-border); }
+
+    /* Alert Banner */
+    .alert-banner {
+      display: none;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--red-bg);
+      border: 1px solid var(--red-border);
+      color: #991b1b;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      margin-bottom: 16px;
+    }
+
+    .alert-banner.visible {
+      display: flex;
+    }
+
+    .alert-banner svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--red);
+    }
+
+    /* Gate 1 Toggles */
+    .gate1-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .gate-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--surface-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .gate-item.is-pass {
+      border-color: var(--green-border);
+      background: #f6fef9;
+    }
+
+    .gate-item.is-fail {
+      border-color: var(--red-border);
+      background: #fff7f7;
+    }
+
+    .gate-item-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .gate-item-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 3px;
+    }
+
+    .toggle-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn.active-pass {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(5, 150, 105, 0.3);
+    }
+
+    .toggle-btn.active-fail {
+      background: var(--red);
+      color: #fff;
+      box-shadow: 0 1px 3px rgba(220, 38, 38, 0.3);
+    }
+
+    /* Gate 2 Dimensions */
+    .dimensions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dim-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      background: var(--surface);
+      transition: border-color 0.2s ease;
+    }
+
+    .dim-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .dim-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .dim-title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dim-name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .weight-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #cce3f6;
+    }
+
+    .dim-points {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .dim-points span {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .slider-row input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid #fff;
+      box-shadow: 0 1px 5px rgba(15, 23, 42, 0.3);
+      transition: transform 0.1s ease;
+    }
+
+    .slider-row input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    .slider-row input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary);
+      border: 3px solid #fff;
+      box-shadow: 0 1px 5px rgba(15, 23, 42, 0.3);
+    }
+
+    .score-chip {
+      min-width: 52px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+    }
+
+    .rubric-box {
+      font-size: 0.82rem;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--primary);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      transition: all 0.2s ease;
+    }
+
+    .rubric-box.band-low { border-left-color: var(--red); background: #fff9f9; }
+    .rubric-box.band-mid { border-left-color: var(--amber); background: #fffdf5; }
+    .rubric-box.band-high { border-left-color: var(--green); background: #f5fdf9; }
+
+    .rubric-band-label {
+      font-weight: 700;
+      color: var(--text);
+      margin-right: 4px;
+    }
+
+    .formula-note {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--surface-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+    }
+
+    /* Sticky Right Sidebar */
+    .right-col {
+      position: sticky;
+      top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .results-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 8px 0 14px;
+    }
+
+    .gauge-svg {
+      width: 176px;
+      height: 176px;
+      transform: rotate(-90deg);
+    }
+
+    .gauge-bg {
+      fill: none;
+      stroke: #e2e8f0;
+      stroke-width: 14;
+    }
+
+    .gauge-progress {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 14;
+      stroke-linecap: round;
+      stroke-dasharray: 440;
+      stroke-dashoffset: 440;
+      transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease;
+    }
+
+    .gauge-container {
+      position: relative;
+      width: 176px;
+      height: 176px;
+    }
+
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .gauge-score {
+      font-size: 2.65rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .gauge-denom {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .tier-banner {
+      text-align: center;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      transition: all 0.2s ease;
+    }
+
+    .tier-banner.tier-blocked { background: var(--red-bg); border-color: var(--red-border); color: #991b1b; }
+    .tier-banner.tier-1 { background: var(--green-bg); border-color: var(--green-border); color: #065f46; }
+    .tier-banner.tier-2 { background: var(--amber-bg); border-color: var(--amber-border); color: #92400e; }
+    .tier-banner.tier-3 { background: var(--slate-bg); border-color: var(--slate-border); color: #334155; }
+
+    .tier-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .tier-subtitle {
+      font-size: 0.8rem;
+      opacity: 0.92;
+    }
+
+    .sub-section {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sub-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    /* Breakdown Bars */
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .bar-row-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      transition: width 0.35s ease, background-color 0.25s ease;
+    }
+
+    /* Checklists */
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .checklist li svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .tip-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      font-size: 0.79rem;
+    }
+
+    .tip-card:last-child {
+      margin-bottom: 0;
+    }
+
+    .tip-card strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .tip-card span {
+      color: var(--text-secondary);
+    }
+
+    .copy-btn-wrap {
+      margin-top: 16px;
+    }
+
+    .btn-full {
+      width: 100%;
+      justify-content: center;
+      padding: 11px 14px;
+      font-size: 0.88rem;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+      .right-col {
+        position: static;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .meta-grid,
+      .gate1-grid {
+        grid-template-columns: 1fr;
+      }
+      .header {
+        padding: 16px;
+      }
+      .card {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Copilot Studio Agent Scaling Scorecard</h1>
+          <p>3-Gate Assessment Framework: Individual → Team Promotion</p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <span class="sample-label">Load Sample:</span>
+        <button class="btn btn-sample-t1" type="button" onclick="loadSample('tier1')">Tier 1 Ready</button>
+        <button class="btn btn-sample-t2" type="button" onclick="loadSample('tier2')">Tier 2 Refactor</button>
+        <button class="btn btn-sample-t3" type="button" onclick="loadSample('tier3')">Tier 3 Personal</button>
+        <button class="btn" type="button" onclick="resetAll()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Agent Architecture Toggle -->
+    <section class="arch-toggle-wrap" aria-label="Agent Architecture Toggle">
+      <div>
+        <div class="section-eyebrow" style="margin-bottom: 2px;">Agent Architecture</div>
+        <div class="arch-note" id="archNote">M365 Declarative Agent: Managed Copilot orchestration &amp; foundation models.</div>
+      </div>
+      <div class="arch-switcher" role="group" aria-label="Select Agent Type">
+        <button type="button" class="arch-btn" id="arch-declarative" onclick="setArchitecture('declarative')">
+          Declarative Agent
+        </button>
+        <button type="button" class="arch-btn active" id="arch-custom" onclick="setArchitecture('custom')">
+          Custom Engine Agent
+        </button>
+      </div>
+    </section>
+
+    <!-- Governance Profile Selector -->
+    <section class="profile-selector-card" aria-label="Governance Profile Selector">
+      <div class="profile-selector-top">
+        <div>
+          <div class="section-eyebrow">Step 0 · Authority &amp; Blast Radius</div>
+          <h2 class="card-title">Select Governance Profile</h2>
+        </div>
+        <span id="activeProfileSummaryBadge" class="badge badge-pass">Medium / Standard Governance</span>
+      </div>
+      <div class="profile-grid" id="profileSelectorGrid"></div>
+    </section>
+
+    <div class="main-grid">
+      <!-- Left Column -->
+      <div class="left-col">
+        <!-- Metadata Card -->
+        <section class="card">
+          <div class="card-header" style="margin-bottom: 12px;">
+            <div>
+              <div class="section-eyebrow">Agent Profile</div>
+              <h2 class="card-title">Metadata (Optional)</h2>
+            </div>
+          </div>
+          <div class="meta-grid">
+            <div class="field">
+              <label for="agentName">Agent Name</label>
+              <input id="agentName" type="text" placeholder="e.g., IT Ticket Triage Assistant" oninput="updateReportState()" />
+            </div>
+            <div class="field">
+              <label for="businessOwner">Business Owner</label>
+              <input id="businessOwner" type="text" placeholder="e.g., Alex Morgan (Service Desk)" oninput="updateReportState()" />
+            </div>
+            <div class="field">
+              <label for="environment">Environment</label>
+              <select id="environment" onchange="updateReportState()">
+                <option value="Dev">Dev</option>
+                <option value="Test">Test</option>
+                <option value="Prod">Prod</option>
+                <option value="Default">Default</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- Gate 1 Card -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="section-eyebrow">Gate 1 · Mandatory Security &amp; Governance</div>
+              <h2 class="card-title">Hard Disqualifiers (Pass / Fail)</h2>
+              <p class="card-subtitle">All 4 checks must pass before an agent can be promoted to team usage.</p>
+            </div>
+            <span id="gate1Badge" class="badge badge-pass">PASS (4/4)</span>
+          </div>
+
+          <div id="gate1Alert" class="alert-banner" role="alert">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <div>
+              <strong>Promotion Blocked by Gate 1.</strong>
+              Even if the Gate 2 score is high, this agent <strong>cannot</strong> be promoted to team usage until all failed hard disqualifiers below are remediated.
+            </div>
+          </div>
+
+          <div class="gate1-grid" id="gate1Container"></div>
+        </section>
+
+        <!-- Gate 2 Card -->
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <div class="section-eyebrow">Gate 2 · Weighted Readiness Score</div>
+              <h2 class="card-title">The 5-Dimension Scaling Scorecard (0–100 Points)</h2>
+              <p class="card-subtitle">Adjust each slider from 0 to 5 based on observed usage, evaluation results, and architecture.</p>
+            </div>
+            <span id="gate2LiveBadge" class="badge badge-slate">0 / 100 pts</span>
+          </div>
+
+          <div class="eval-guidance-banner" id="evalGuidanceBanner">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <line x1="12" y1="16" x2="12" y2="12"/>
+              <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <div>
+              <strong>Evaluation Threshold Guidance:</strong>
+              <span id="evalGuidanceText">30–50 case test set covering happy paths, edge cases &amp; permissions (≥ 90%).</span>
+            </div>
+          </div>
+
+          <div class="dimensions-list" id="dimensionsContainer"></div>
+
+          <div class="formula-note" id="formulaNote">
+            <strong>Scoring Formula:</strong> Point Contribution = (Score / 5) × Weight% &nbsp;·&nbsp; Max = 100 points
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Sticky Results Panel -->
+      <aside class="right-col">
+        <div class="results-card">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px;">
+            <div class="section-eyebrow" style="margin-bottom: 0;">Gate 3 · Live Recommendation</div>
+            <span id="resultsProfileBadge" class="badge badge-slate">Standard</span>
+          </div>
+          <h2 class="card-title">Scaling Decision Summary</h2>
+
+          <div class="gauge-wrap">
+            <div class="gauge-container">
+              <svg class="gauge-svg" viewBox="0 0 160 160">
+                <circle class="gauge-bg" cx="80" cy="80" r="70"></circle>
+                <circle id="gaugeProgress" class="gauge-progress" cx="80" cy="80" r="70"></circle>
+              </svg>
+              <div class="gauge-center">
+                <div id="gaugeScore" class="gauge-score">0</div>
+                <div class="gauge-denom">out of 100</div>
+              </div>
+            </div>
+          </div>
+
+          <div id="tierBanner" class="tier-banner tier-3">
+            <div id="tierTitle" class="tier-title">Tier 3: Keep Personal / Retire</div>
+            <div id="tierSubtitle" class="tier-subtitle">Score &lt; 55 · Not ready for team promotion</div>
+          </div>
+
+          <!-- Dimension Breakdown Chart -->
+          <div class="sub-section">
+            <div class="sub-title">Dimension Breakdown</div>
+            <div id="breakdownBars" class="bar-list"></div>
+          </div>
+
+          <!-- Required Actions -->
+          <div class="sub-section">
+            <div class="sub-title">Required Action Checklist</div>
+            <ul id="actionChecklist" class="checklist"></ul>
+          </div>
+
+          <!-- Top Improvement Opportunities -->
+          <div class="sub-section">
+            <div class="sub-title">Top Improvement Opportunities</div>
+            <div id="improvementTips"></div>
+          </div>
+
+          <!-- Copy Summary Report -->
+          <div class="copy-btn-wrap">
+            <button type="button" class="btn btn-primary btn-full" onclick="copySummaryReport()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+              Copy Summary Report
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </svg>
+    <span id="toastText">Summary report copied to clipboard!</span>
+  </div>
+
+  <script>
+    const PROFILES = {
+      low: {
+        id: 'low',
+        name: 'Simple / Low Governance',
+        shortName: 'Low Governance',
+        tag: 'Fast-Track',
+        activeClass: 'active-low',
+        badgeClass: 'badge-pass',
+        subtitle: 'SharePoint / M365 Copilot Q&A agents. Inherited permissions, no external writes.',
+        evalGuidance: '10–15 prompt quick check (citation accuracy ≥ 85%).',
+        thresholds: { tier1: 70, tier2: 50 },
+        tier1Label: 'Tier 1: Promote / Fast-Track',
+        tier2Label: 'Tier 2: Refactor & Pilot',
+        tier3Label: 'Tier 3: Keep Personal / Retire',
+        gate1Desc: {
+          identity: 'Inherits existing M365 / SharePoint permissions (no shared maker tokens).',
+          environment: 'Lightweight team or personal workspace allowed (no strict ALM required).',
+          dlp: 'Uses approved internal knowledge sources only; no external HTTP connectors.',
+          accountability: 'Designated team contact assigned for content freshness.'
+        },
+        weights: {
+          demand: 40,
+          eval: 20,
+          arch: 15,
+          risk: 5,
+          cost: 20
+        },
+        tier1Actions: [
+          'Fast-track self-service publish to the target SharePoint site or Teams channel.',
+          'Confirm designated team contact has a quarterly content-freshness reminder.',
+          'Share quick usage tips and feedback link with team members.'
+        ]
+      },
+      medium: {
+        id: 'medium',
+        name: 'Medium / Standard Governance',
+        shortName: 'Standard',
+        tag: 'Default',
+        activeClass: 'active-medium',
+        badgeClass: 'badge-slate',
+        subtitle: 'Copilot Studio agents with Power Automate flows or user-directed writes.',
+        evalGuidance: '30–50 case test set covering happy paths, edge cases & permissions (≥ 90%).',
+        thresholds: { tier1: 80, tier2: 55 },
+        tier1Label: 'Tier 1: Promote to Team',
+        tier2Label: 'Tier 2: Refactor & Pilot',
+        tier3Label: 'Tier 3: Keep Personal / Retire',
+        gate1Desc: {
+          identity: 'Authenticate with Microsoft / end-user identity enforced (no maker OAuth).',
+          environment: 'Dedicated Dev and Prod environments with managed solutions.',
+          dlp: 'Passes Power Platform Data Policy; approved Business connectors only.',
+          accountability: 'Named Business Owner assigned to review transcripts and maintenance.'
+        },
+        weights: {
+          demand: 25,
+          eval: 25,
+          arch: 20,
+          risk: 15,
+          cost: 15
+        },
+        tier1Actions: [
+          'Package and promote agent via ALM solution to Production.',
+          'Publish to target Teams channel / Microsoft 365 Copilot group.',
+          'Enable Application Insights telemetry & Copilot credit cap alerts.',
+          'Schedule quarterly transcript and Agent Evaluation review.'
+        ]
+      },
+      high: {
+        id: 'high',
+        name: 'Complex / High Governance',
+        shortName: 'High Governance',
+        tag: 'Strict ALM',
+        activeClass: 'active-high',
+        badgeClass: 'badge-amber',
+        subtitle: 'Event-triggered agents, MCP servers, external APIs, or automated record mutations.',
+        evalGuidance: '50–100+ case CI/CD eval set incl. 429/500 failures, prompt injection & 100% auth pass.',
+        thresholds: { tier1: 85, tier2: 60 },
+        tier1Label: 'Tier 1: Promote w/ Security Sign-Off',
+        tier2Label: 'Tier 2: Refactor & Pilot',
+        tier3Label: 'Tier 3: Keep Personal / Retire',
+        gate1Desc: {
+          identity: 'Strict Entra ID / scoped service identity + caller propagation verified.',
+          environment: 'Full Dev → Test → Prod ALM pipeline with PR reviews & rollback.',
+          dlp: 'Strict DLP allowlist, Purview audit logging & zero unapproved endpoints.',
+          accountability: 'Both Business Owner and Platform/Security Owner assigned with on-call runbook.'
+        },
+        weights: {
+          demand: 10,
+          eval: 30,
+          arch: 15,
+          risk: 30,
+          cost: 15
+        },
+        tier1Actions: [
+          'Obtain formal Security & Platform Owner sign-off prior to Prod promotion.',
+          'Verify CI/CD eval suite passes 100% of auth/safety cases and DLQ/kill-switch are active.',
+          'Enable Purview audit logging, Sentinel alerts & strict Copilot credit caps.',
+          'Run monthly post-release evaluations and rotate service secrets on schedule.'
+        ]
+      }
+    };
+
+    const GATE1_ITEMS = [
+      { id: 'identity', title: 'Identity Isolation' },
+      { id: 'environment', title: 'Environment Hygiene' },
+      { id: 'dlp', title: 'DLP & Connector Compliance' },
+      { id: 'accountability', title: 'Named Accountability' }
+    ];
+
+    const DIMENSIONS = [
+      {
+        id: 'demand',
+        short: 'Demand',
+        title: '1. Demand & Reusability',
+        rubric: {
+          low: 'Used only by the maker for personal style/drafts',
+          mid: '2–3 peers requested copies or shadow forks',
+          high: 'Solves a standardized, repeatable team workflow for 5+ users'
+        },
+        tip: 'Validate recurring demand with 5+ team members and consolidate shadow forks into a single shared agent blueprint.'
+      },
+      {
+        id: 'eval',
+        short: 'Evaluation',
+        title: '2. Evaluation & Reliability',
+        rubric: {
+          low: 'Tested only via ad-hoc chat prompts',
+          mid: 'Tested on 10-question quick set; 75–89% pass rate',
+          high: 'Reproducible full test set (up to 100 cases) with ≥ 90% pass rate under target user identity'
+        },
+        tip: 'Build a reproducible test set in Copilot Studio Agent Evaluations (covering edge cases) and test under a real non-maker role.'
+      },
+      {
+        id: 'arch',
+        short: 'Architecture',
+        title: '3. Architectural Hygiene',
+        rubric: {
+          low: 'One giant prompt with overlapping tools; mixes judgment & fixed approvals',
+          mid: 'Distinct tools, but some brittle prompt-based sequences',
+          high: 'Fixed sequences offloaded to Workflows; distinct tools/MCP servers; split along security/domain boundaries'
+        },
+        tip: 'Move deterministic approvals and multi-step sequences into Power Automate/Agent Flows and expose cleanly scoped MCP tools.'
+      },
+      {
+        id: 'risk',
+        short: 'Risk Boundary',
+        title: '4. Risk & Authority Boundary',
+        rubric: {
+          low: 'Mutates records or sends external emails with no approval',
+          mid: 'Read + draft-only writes with manual confirmation',
+          high: 'Scoped least-privilege actions; human-in-the-loop gate for high-impact writes'
+        },
+        tip: 'Enforce human-in-the-loop confirmation cards before write actions, external emails, or record deletions.'
+      },
+      {
+        id: 'cost',
+        short: 'Cost Control',
+        title: '5. Cost & Credit Predictability',
+        rubric: {
+          low: 'Heavy reasoning model used for simple lookups; unestimated spend',
+          mid: 'Modeled at pilot volume only',
+          high: 'Modeled across low/med/high volume with Copilot credit cap configured'
+        },
+        tip: 'Right-size model selection per topic, run the Agent Usage Estimator across low/med/high volume, and set a credit cap.'
+      }
+    ];
+
+    const state = {
+      architecture: 'custom',
+      profile: 'medium',
+      gate1: {
+        identity: true,
+        environment: true,
+        dlp: true,
+        accountability: true
+      },
+      scores: {
+        demand: 3,
+        eval: 3,
+        arch: 3,
+        risk: 3,
+        cost: 3
+      }
+    };
+
+    const ARCHITECTURE_META = {
+      declarative: {
+        label: 'M365 Declarative Agent',
+        note: 'Uses Microsoft’s managed Copilot orchestration & foundation model. Focuses on Instructions, Knowledge, Actions, and Ownership.',
+        defaultProfile: 'low'
+      },
+      custom: {
+        label: 'Custom Engine Agent (Copilot Studio)',
+        note: 'Selectable GPT models, custom workflows, MCP servers, or event triggers. Requires full ALM, eval, and cost governance.',
+        defaultProfile: 'medium'
+      }
+    };
+
+    function setArchitecture(arch) {
+      if (!ARCHITECTURE_META[arch]) return;
+      state.architecture = arch;
+      document.getElementById('arch-declarative').classList.toggle('active', arch === 'declarative');
+      document.getElementById('arch-custom').classList.toggle('active', arch === 'custom');
+      document.getElementById('archNote').textContent = ARCHITECTURE_META[arch].note;
+
+      // Auto-select matching governance profile default
+      state.profile = ARCHITECTURE_META[arch].defaultProfile;
+      renderProfileSelector();
+      renderGate1();
+      renderDimensions();
+      updateResults();
+      showToast(`Switched to ${ARCHITECTURE_META[arch].label}`);
+    }
+
+    const CIRCUMFERENCE = 2 * Math.PI * 70; // r = 70 => ~439.82
+
+    function getProfile() {
+      return PROFILES[state.profile];
+    }
+
+    function formatPts(val) {
+      return Number.isInteger(val) ? val : parseFloat(val.toFixed(1));
+    }
+
+    function getRubricBand(score) {
+      if (score <= 2) return { key: 'low', label: '0–2:', cls: 'band-low' };
+      if (score <= 4) return { key: 'mid', label: '3–4:', cls: 'band-mid' };
+      return { key: 'high', label: '5:', cls: 'band-high' };
+    }
+
+    function renderProfileSelector() {
+      const grid = document.getElementById('profileSelectorGrid');
+      grid.innerHTML = Object.values(PROFILES).map(p => {
+        const isActive = state.profile === p.id;
+        return `
+          <button
+            type="button"
+            class="profile-option ${isActive ? p.activeClass : ''}"
+            onclick="setProfile('${p.id}')"
+            aria-pressed="${isActive}"
+          >
+            <div class="profile-option-head">
+              <span class="profile-option-title">${p.name}</span>
+              <span class="profile-option-pill">${p.tag}</span>
+            </div>
+            <div class="profile-option-desc">${p.subtitle}</div>
+            <div class="profile-option-meta">
+              Tier 1: ${p.thresholds.tier1}+ &nbsp;·&nbsp; Tier 2: ${p.thresholds.tier2}–${p.thresholds.tier1 - 1} &nbsp;·&nbsp; Tier 3: &lt;${p.thresholds.tier2}
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const active = getProfile();
+      const summaryBadge = document.getElementById('activeProfileSummaryBadge');
+      summaryBadge.textContent = active.name;
+      summaryBadge.className = `badge ${active.badgeClass}`;
+
+      const resultsBadge = document.getElementById('resultsProfileBadge');
+      resultsBadge.textContent = active.shortName;
+      resultsBadge.className = `badge ${active.badgeClass}`;
+
+      document.getElementById('evalGuidanceText').textContent = active.evalGuidance;
+      const w = active.weights;
+      document.getElementById('formulaNote').innerHTML =
+        `<strong>Active Formula (${active.shortName}):</strong> ` +
+        `Demand (${w.demand}%) + Eval (${w.eval}%) + Arch (${w.arch}%) + Risk (${w.risk}%) + Cost (${w.cost}%) = 100 pts ` +
+        `&nbsp;·&nbsp; <em>(Score / 5) × Weight</em>`;
+    }
+
+    function setProfile(profileId) {
+      if (!PROFILES[profileId]) return;
+      state.profile = profileId;
+      renderProfileSelector();
+      renderGate1();
+      renderDimensions();
+      updateResults();
+      showToast(`Switched to ${PROFILES[profileId].name}`);
+    }
+
+    function renderGate1() {
+      const profile = getProfile();
+      const container = document.getElementById('gate1Container');
+      container.innerHTML = GATE1_ITEMS.map(item => {
+        const isPass = state.gate1[item.id];
+        const desc = profile.gate1Desc[item.id];
+        return `
+          <div class="gate-item ${isPass ? 'is-pass' : 'is-fail'}">
+            <div>
+              <div class="gate-item-title">${item.title}</div>
+              <div class="gate-item-desc">${desc}</div>
+            </div>
+            <div class="toggle-group" role="group" aria-label="${item.title}">
+              <button type="button" class="toggle-btn ${isPass ? 'active-pass' : ''}" onclick="setGate1('${item.id}', true)">Pass</button>
+              <button type="button" class="toggle-btn ${!isPass ? 'active-fail' : ''}" onclick="setGate1('${item.id}', false)">Fail</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDimensions() {
+      const profile = getProfile();
+      const container = document.getElementById('dimensionsContainer');
+      container.innerHTML = DIMENSIONS.map(dim => {
+        const weight = profile.weights[dim.id];
+        const score = state.scores[dim.id];
+        const pts = formatPts((score / 5) * weight);
+        const band = getRubricBand(score);
+        return `
+          <div class="dim-card">
+            <div class="dim-top">
+              <div class="dim-title-wrap">
+                <span class="dim-name">${dim.title}</span>
+                <span class="weight-pill">Weight: ${weight}%</span>
+              </div>
+              <div class="dim-points" id="pts-${dim.id}">${pts} <span>/ ${weight} pts</span></div>
+            </div>
+            <div class="slider-row">
+              <input
+                type="range"
+                min="0"
+                max="5"
+                step="1"
+                value="${score}"
+                aria-label="${dim.title}"
+                oninput="setScore('${dim.id}', this.value)"
+              />
+              <div class="score-chip" id="chip-${dim.id}">${score} / 5</div>
+            </div>
+            <div class="rubric-box ${band.cls}" id="rubric-${dim.id}">
+              <span class="rubric-band-label">${band.label}</span>
+              ${dim.rubric[band.key]}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setGate1(id, value) {
+      state.gate1[id] = value;
+      renderGate1();
+      updateResults();
+    }
+
+    function setScore(id, value) {
+      const num = parseInt(value, 10);
+      state.scores[id] = num;
+
+      const profile = getProfile();
+      const dim = DIMENSIONS.find(d => d.id === id);
+      const weight = profile.weights[id];
+      const pts = formatPts((num / 5) * weight);
+      const band = getRubricBand(num);
+
+      document.getElementById(`pts-${id}`).innerHTML = `${pts} <span>/ ${weight} pts</span>`;
+      document.getElementById(`chip-${id}`).textContent = `${num} / 5`;
+
+      const rubricEl = document.getElementById(`rubric-${id}`);
+      rubricEl.className = `rubric-box ${band.cls}`;
+      rubricEl.innerHTML = `<span class="rubric-band-label">${band.label}</span> ${dim.rubric[band.key]}`;
+
+      updateResults();
+    }
+
+    function computeEvaluation() {
+      const profile = getProfile();
+      const gate1PassedCount = GATE1_ITEMS.filter(item => state.gate1[item.id]).length;
+      const gate1AllPass = gate1PassedCount === GATE1_ITEMS.length;
+      const failedGates = GATE1_ITEMS.filter(item => !state.gate1[item.id]);
+
+      const rawTotal = DIMENSIONS.reduce(
+        (sum, dim) => sum + (state.scores[dim.id] / 5) * profile.weights[dim.id],
+        0
+      );
+      const totalScore = formatPts(rawTotal);
+
+      const t1 = profile.thresholds.tier1;
+      const t2 = profile.thresholds.tier2;
+
+      let tierKey, tierTitle, tierSubtitle, color, bannerClass, actions;
+
+      if (!gate1AllPass) {
+        tierKey = 'blocked';
+        tierTitle = 'Blocked by Gate 1';
+        tierSubtitle = `Remediate ${failedGates.length} failed ${profile.shortName} blocker(s) before promotion.`;
+        color = '#dc2626';
+        bannerClass = 'tier-blocked';
+        actions = [
+          'Resolve every failed Gate 1 hard disqualifier listed in the left panel.',
+          `Verify controls match the ${profile.name} profile requirements.`,
+          'Re-run Gate 3 assessment once all Gate 1 checks show PASS (4/4).'
+        ];
+      } else if (totalScore >= t1) {
+        tierKey = 'tier1';
+        tierTitle = profile.tier1Label;
+        tierSubtitle = `Score ${t1}–100 & Gate 1 Pass · Meets ${profile.shortName} threshold`;
+        color = '#059669';
+        bannerClass = 'tier-1';
+        actions = profile.tier1Actions;
+      } else if (totalScore >= t2) {
+        tierKey = 'tier2';
+        tierTitle = profile.tier2Label;
+        tierSubtitle = `Score ${t2}–${t1 - 1} & Gate 1 Pass · Pilot with limited users while improving`;
+        color = '#d97706';
+        bannerClass = 'tier-2';
+        actions = [
+          'Run a controlled 2–4 week pilot with 3–5 representative team members.',
+          'Address the lowest-scoring dimensions highlighted below before broad rollout.',
+          `Meet eval threshold: ${profile.evalGuidance}`,
+          `Re-score to reach ≥ ${t1} for ${profile.tier1Label}.`
+        ];
+      } else {
+        tierKey = 'tier3';
+        tierTitle = profile.tier3Label;
+        tierSubtitle = `Score < ${t2} · Do not promote to shared team usage`;
+        color = '#64748b';
+        bannerClass = 'tier-3';
+        actions = [
+          'Keep agent scoped to personal productivity or retire if unused.',
+          'Avoid allocating shared team governance or IT support budget.',
+          'Re-evaluate only if broader team demand and reliability mature.'
+        ];
+      }
+
+      return { profile, gate1PassedCount, gate1AllPass, failedGates, totalScore, tierKey, tierTitle, tierSubtitle, color, bannerClass, actions };
+    }
+
+    function updateResults() {
+      const res = computeEvaluation();
+      const t1 = res.profile.thresholds.tier1;
+      const t2 = res.profile.thresholds.tier2;
+
+      // Gate 1 badge & alert
+      const gate1Badge = document.getElementById('gate1Badge');
+      const gate1Alert = document.getElementById('gate1Alert');
+      if (res.gate1AllPass) {
+        gate1Badge.className = 'badge badge-pass';
+        gate1Badge.textContent = `PASS (${res.gate1PassedCount}/4)`;
+        gate1Alert.classList.remove('visible');
+      } else {
+        gate1Badge.className = 'badge badge-blocked';
+        gate1Badge.textContent = `BLOCKED (${res.gate1PassedCount}/4)`;
+        gate1Alert.classList.add('visible');
+      }
+
+      // Gate 2 live badge
+      const gate2LiveBadge = document.getElementById('gate2LiveBadge');
+      gate2LiveBadge.textContent = `${res.totalScore} / 100 pts`;
+      gate2LiveBadge.className = 'badge ' + (res.totalScore >= t1 ? 'badge-pass' : res.totalScore >= t2 ? 'badge-amber' : 'badge-slate');
+
+      // Gauge
+      const gaugeProgress = document.getElementById('gaugeProgress');
+      const offset = CIRCUMFERENCE * (1 - res.totalScore / 100);
+      gaugeProgress.style.strokeDasharray = `${CIRCUMFERENCE}`;
+      gaugeProgress.style.strokeDashoffset = `${offset}`;
+      gaugeProgress.style.stroke = res.color;
+
+      const gaugeScore = document.getElementById('gaugeScore');
+      gaugeScore.textContent = res.totalScore;
+      gaugeScore.style.color = res.color;
+
+      // Tier banner
+      const tierBanner = document.getElementById('tierBanner');
+      tierBanner.className = `tier-banner ${res.bannerClass}`;
+      document.getElementById('tierTitle').textContent = res.tierTitle;
+      document.getElementById('tierSubtitle').textContent = res.tierSubtitle;
+
+      // Breakdown bars (dynamic max weight)
+      const barsEl = document.getElementById('breakdownBars');
+      barsEl.innerHTML = DIMENSIONS.map(dim => {
+        const weight = res.profile.weights[dim.id];
+        const earned = formatPts((state.scores[dim.id] / 5) * weight);
+        const pct = (state.scores[dim.id] / 5) * 100;
+        const barColor = state.scores[dim.id] >= 5 ? '#059669' : state.scores[dim.id] >= 3 ? '#0f6cbd' : '#d97706';
+        return `
+          <div>
+            <div class="bar-row-top">
+              <span>${dim.short} (${weight}%)</span>
+              <span>${earned} / ${weight}</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: ${pct}%; background-color: ${barColor};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Required action checklist
+      const checkSvg = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="${res.color}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>`;
+      document.getElementById('actionChecklist').innerHTML = res.actions
+        .map(a => `<li>${checkSvg}<span>${a}</span></li>`)
+        .join('');
+
+      // Top improvement opportunities (prioritize lowest score, break ties by higher weight)
+      const sortedDims = [...DIMENSIONS].sort((a, b) => {
+        if (state.scores[a.id] !== state.scores[b.id]) {
+          return state.scores[a.id] - state.scores[b.id];
+        }
+        return res.profile.weights[b.id] - res.profile.weights[a.id];
+      });
+      const needsWork = sortedDims.filter(d => state.scores[d.id] < 5).slice(0, 3);
+      const tipsEl = document.getElementById('improvementTips');
+
+      if (needsWork.length === 0) {
+        tipsEl.innerHTML = `<div class="tip-card"><strong>All dimensions at 5/5!</strong><span>This agent meets every best-practice benchmark for ${res.profile.name}.</span></div>`;
+      } else {
+        tipsEl.innerHTML = needsWork.map(d => `
+          <div class="tip-card">
+            <strong>${d.title} (${state.scores[d.id]}/5 · Weight ${res.profile.weights[d.id]}%)</strong>
+            <span>${d.tip}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function updateReportState() {
+      // Metadata fields are read directly on copy
+    }
+
+    function loadSample(type) {
+      if (type === 'tier1') {
+        document.getElementById('agentName').value = 'IT Service Desk Triage Copilot';
+        document.getElementById('businessOwner').value = 'Elena Vance (IT Operations)';
+        document.getElementById('environment').value = 'Prod';
+        state.gate1 = { identity: true, environment: true, dlp: true, accountability: true };
+        state.scores = { demand: 5, eval: 5, arch: 4, risk: 4, cost: 4 };
+      } else if (type === 'tier2') {
+        document.getElementById('agentName').value = 'Sales Proposal Q&A Assistant';
+        document.getElementById('businessOwner').value = 'Marcus Chen (RevOps)';
+        document.getElementById('environment').value = 'Test';
+        state.gate1 = { identity: true, environment: true, dlp: true, accountability: true };
+        state.scores = { demand: 4, eval: 3, arch: 3, risk: 3, cost: 2 };
+      } else if (type === 'tier3') {
+        document.getElementById('agentName').value = 'My Weekly Email Formatter';
+        document.getElementById('businessOwner').value = 'Individual Maker';
+        document.getElementById('environment').value = 'Default';
+        state.gate1 = { identity: false, environment: false, dlp: true, accountability: false };
+        state.scores = { demand: 1, eval: 1, arch: 2, risk: 2, cost: 2 };
+      }
+      renderProfileSelector();
+      renderGate1();
+      renderDimensions();
+      updateResults();
+      showToast(`Loaded "${document.getElementById('agentName').value}" sample`);
+    }
+
+    function resetAll() {
+      document.getElementById('agentName').value = '';
+      document.getElementById('businessOwner').value = '';
+      document.getElementById('environment').value = 'Dev';
+      state.profile = 'medium';
+      state.gate1 = { identity: true, environment: true, dlp: true, accountability: true };
+      state.scores = { demand: 3, eval: 3, arch: 3, risk: 3, cost: 3 };
+      renderProfileSelector();
+      renderGate1();
+      renderDimensions();
+      updateResults();
+      showToast('Scorecard reset to Medium / Standard defaults');
+    }
+
+    function copySummaryReport() {
+      const res = computeEvaluation();
+      const profile = res.profile;
+      const archLabel = ARCHITECTURE_META[state.architecture].label;
+      const name = document.getElementById('agentName').value.trim() || 'Unnamed Copilot Agent';
+      const owner = document.getElementById('businessOwner').value.trim() || 'Unassigned';
+      const env = document.getElementById('environment').value;
+
+      const gate1Lines = GATE1_ITEMS.map(item =>
+        `- [${state.gate1[item.id] ? 'PASS' : 'FAIL'}] ${item.title}: ${profile.gate1Desc[item.id]}`
+      ).join('\n');
+
+      const dimLines = DIMENSIONS.map(dim => {
+        const w = profile.weights[dim.id];
+        const s = state.scores[dim.id];
+        const pts = formatPts((s / 5) * w);
+        return `- ${dim.title} (Weight ${w}%): ${s}/5 (${pts}/${w} pts)`;
+      }).join('\n');
+
+      const report = [
+        `# Copilot Studio Agent Scaling Scorecard`,
+        `**Agent:** ${name}`,
+        `**Architecture:** ${archLabel}`,
+        `**Business Owner:** ${owner}`,
+        `**Environment:** ${env}`,
+        `**Governance Profile:** ${profile.name}`,
+        `**Eval Guidance:** ${profile.evalGuidance}`,
+        ``,
+        `## Gate 1: Hard Disqualifiers (${res.gate1AllPass ? 'PASS' : 'BLOCKED'} - ${res.gate1PassedCount}/4)`,
+        gate1Lines,
+        ``,
+        `## Gate 2: 5-Dimension Scorecard (${res.totalScore} / 100)`,
+        dimLines,
+        ``,
+        `## Gate 3: Tier Recommendation`,
+        `**Result:** ${res.tierTitle}`,
+        `**Guidance:** ${res.tierSubtitle}`,
+        ``,
+        `### Required Actions`,
+        ...res.actions.map(a => `- ${a}`)
+      ].join('\n');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(report).then(() => {
+          showToast('Summary report copied to clipboard!');
+        }).catch(() => fallbackCopy(report));
+      } else {
+        fallbackCopy(report);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Summary report copied to clipboard!');
+      } catch (e) {
+        showToast('Unable to copy automatically.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2600);
+    }
+
+    // Initialize
+    renderProfileSelector();
+    renderGate1();
+    renderDimensions();
+    updateResults();
+  </script>
+</body>
+</html>
